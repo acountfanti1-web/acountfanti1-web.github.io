@@ -13,7 +13,7 @@ def page(title, desc, body):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="/style.css"></head><body>
 <header><div class="wrap"><a class="logo" href="/">Scholar<span>Direct</span></a>
-<nav><a href="/">Scholarships</a><a href="/alerts.html">Alerts bot</a><a href="{CH}">Channel</a></nav></div></header>
+<nav><a href="/">Scholarships</a><a href="/alerts.html">Alerts bot</a><a href="/application-kit.html">Kit</a><a href="{CH}">Channel</a></nav></div></header>
 <main class="wrap">{body}
 <div class="cta"><a class="btn" href="https://t.me/Menhahblabot">🔔 Get scholarship alerts on Telegram (7 days free)</a></div></main>
 <footer>ScholarDirect · Official sources only · No agents, no fees · Contact: {EMAIL}</footer></body></html>"""
