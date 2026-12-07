@@ -6,17 +6,17 @@ EMAIL = "acountfanti1@gmail.com"
 HERE = os.path.dirname(os.path.abspath(__file__))
 def page(title, desc, body):
     return f"""<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="/style.css"></head><body>
-<header><div class="wrap"><a class="logo" href="/">منحة <span>بلا وسيط</span></a>
-<nav><a href="/">المنح</a><a href="/service.html">خدماتنا</a><a href="{CH}">القناة</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="/">Scholar<span>Direct</span></a>
+<nav><a href="/">Scholarships</a><a href="/alerts.html">Alerts bot</a><a href="{CH}">Channel</a></nav></div></header>
 <main class="wrap">{body}
-<div class="cta"><a class="btn" href="{CH}">📢 تابع قناة المنح على تيليجرام</a></div></main>
-<footer>منحة بلا وسيط · روابط رسمية فقط · لا وكلاء ولا رسوم · تواصل: {EMAIL}</footer></body></html>"""
+<div class="cta"><a class="btn" href="https://t.me/Menhahblabot">🔔 Get scholarship alerts on Telegram (7 days free)</a></div></main>
+<footer>ScholarDirect · Official sources only · No agents, no fees · Contact: {EMAIL}</footer></body></html>"""
 urls=[]
 for fn in sorted(os.listdir(os.path.join(HERE,"pages"))):
     src=open(os.path.join(HERE,"pages",fn),encoding="utf-8").read()
