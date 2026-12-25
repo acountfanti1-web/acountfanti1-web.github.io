@@ -1,0 +1,56 @@
+<!-- title: Fix 550 5.7.515 "does not meet the required authentication level" (Microsoft 365 and Google Workspace)
+desc: Outlook.com rejects your email with 550 5.7.515? Step by step: SPF, DKIM and DMARC for Microsoft 365 and Google Workspace, and how to check that it worked.
+kind: dev
+-->
+<article>
+<h1>How to fix 550 5.7.515</h1>
+<p><code>550 5.7.515 Access denied, sending domain does not meet the required authentication level</code></p>
+<p>Outlook.com, Hotmail and Live refused your message because the domain in your <b>From</b> address did not pass email authentication. Microsoft describes this rule for senders of 5,000 or more messages to these services. All of these are required: SPF passes, DKIM passes, a DMARC record exists, and SPF or DKIM uses the same domain as your From address.</p>
+<p><a class="btn" href="/email-spam-check.html">Check your domain for free</a></p>
+
+<h2>Before you change anything</h2>
+<ul>
+<li>List every service that sends email as your domain: your mailbox, newsletter tool, invoice or shop system, website forms.</li>
+<li>Find which one was refused. A correct mailbox setup does not fix a newsletter tool that signs with its own domain.</li>
+<li>Write down your current DNS records, so you can put them back.</li>
+</ul>
+
+<h2>Microsoft 365</h2>
+<h3>1. SPF</h3>
+<p>At your DNS provider, add one TXT record on your domain (name <code>@</code>). If Microsoft 365 is your only sender:</p>
+<pre>v=spf1 include:spf.protection.outlook.com -all</pre>
+<p>Keep only <b>one</b> SPF record. If you have other senders, add their <code>include:</code> to the same line first: with <code>-all</code>, a sender you forgot can be rejected.</p>
+<h3>2. DKIM</h3>
+<ol>
+<li>Open <a href="https://security.microsoft.com/authentication">security.microsoft.com/authentication</a> and choose the <b>DKIM</b> tab.</li>
+<li>Select your domain. Copy the two CNAME values under <b>Publish CNAMEs</b>.</li>
+<li>Add both at your DNS provider, with names <code>selector1._domainkey</code> and <code>selector2._domainkey</code>. Copy the values exactly; do not build them by hand.</li>
+<li>Wait until they are detected, then turn on <b>Sign messages for this domain with DKIM signatures</b>.</li>
+</ol>
+
+<h2>Google Workspace</h2>
+<h3>1. SPF</h3>
+<p>If Google Workspace is your only sender:</p>
+<pre>v=spf1 include:_spf.google.com ~all</pre>
+<h3>2. DKIM</h3>
+<ol>
+<li>In the Admin console open <b>Apps &gt; Google Workspace &gt; Gmail &gt; Authenticate email</b>.</li>
+<li>Select your domain and click <b>Generate New Record</b> (2048 bits if your DNS provider accepts it).</li>
+<li>Add the TXT record shown. With the default selector its name is <code>google._domainkey</code>.</li>
+<li>Back in the Admin console, click <b>Start authentication</b>. It can take up to 48 hours.</li>
+</ol>
+
+<h2>DMARC (both services)</h2>
+<p>Add a TXT record with the name <code>_dmarc</code>. A safe first value that changes nothing about delivery of your other mail:</p>
+<pre>v=DMARC1; p=none</pre>
+<p>If a <code>_dmarc</code> record already exists, do not add a second one.</p>
+
+<h2>Check that it worked</h2>
+<p>Send a message to an Outlook.com address and one to Gmail. In the message headers you want <code>spf=pass</code>, <code>dkim=pass</code> and <code>dmarc=pass</code>, with your own domain. Test every sending service on your list.</p>
+<p class="ec-small">Passing these checks does not guarantee the inbox. Content, complaints and reputation also count.</p>
+
+<h2>Want it done with you?</h2>
+<p><b>$45 fixed price, one domain.</b> You paste the records we write, so you never share a password, and you pay after test emails pass.</p>
+<p><a class="btn" href="https://t.me/Menhahblabot?start=emailfix">Ask on Telegram</a> <a class="btn alt" href="mailto:acountfanti1@gmail.com?subject=Email%20repair%20550%205.7.515">Ask by email</a></p>
+<p class="ec-small">Sources: <a href="https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com">Microsoft: 550 5.7.515</a>, <a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-spf-configure">Microsoft 365 SPF</a>, <a href="https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure">Microsoft 365 DKIM</a>, <a href="https://knowledge.workspace.google.com/admin/security/set-up-spf">Google SPF</a>, <a href="https://knowledge.workspace.google.com/admin/security/set-up-dkim">Google DKIM</a>. Checked 25 December 2026.</p>
+</article>
