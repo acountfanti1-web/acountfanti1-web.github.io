@@ -1,0 +1,86 @@
+<!-- title: Why Do My Emails Go to Spam? Free SPF, DKIM and DMARC Check | ScholarDirect Dev
+desc: Enter your domain or paste a bounce message (550 5.7.26, 5.7.515). See in plain English what is wrong with SPF, DKIM and DMARC, and copy the record that fixes it. Free, no sign-up.
+kind: dev
+-->
+<section class="hero">
+<h1>Why do my emails go to spam?</h1>
+<p>Enter your domain. In a few seconds you see what is wrong, in plain English, and the exact record to copy. Free, no sign-up.</p>
+<form id="f" class="ec-form">
+<label for="d">Your domain or email address</label>
+<div class="ec-row"><input id="d" name="d" type="text" placeholder="example.com" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="btn" id="go" type="submit">Check</button></div>
+<details><summary>I have a bounce message or a DKIM selector</summary>
+<label for="b">Paste the bounce message</label>
+<textarea id="b" rows="3" placeholder="550 5.7.26 This email has been blocked because the sender is unauthenticated..."></textarea>
+<label for="s">DKIM selector (optional)</label>
+<input id="s" type="text" placeholder="the s= value from a message you sent" autocomplete="off" autocapitalize="none" spellcheck="false">
+</details>
+</form>
+<div id="out" aria-live="polite"></div>
+<noscript><p>This check runs in your browser and needs JavaScript.</p></noscript>
+</section>
+<article>
+<h2>What the bounce codes mean</h2>
+<table><tr><th>Code</th><th>Meaning</th><th>First thing to do</th></tr>
+<tr><td>550 5.7.26</td><td>Gmail: the message passed neither SPF nor DKIM, or your DMARC policy refused it</td><td>Add the sending service to SPF, then turn on its DKIM</td></tr>
+<tr><td>550 5.7.515</td><td>Outlook.com, Hotmail, Live: the domain does not meet the required authentication level</td><td>SPF and DKIM must both pass, with a DMARC record</td></tr>
+<tr><td>5.7.27</td><td>Gmail: SPF did not pass</td><td>Add the sending service to SPF</td></tr>
+<tr><td>5.7.30</td><td>Gmail: DKIM did not pass</td><td>Turn on DKIM in your mail service</td></tr>
+<tr><td>5.7.32</td><td>Gmail: the From address does not match the authenticated domain</td><td>Set up your own sending domain in the newsletter or invoice tool</td></tr>
+<tr><td>5.7.25</td><td>Gmail: the sending server has no reverse DNS (PTR)</td><td>Ask the hosting company of that server</td></tr></table>
+<p>Sources: <a href="https://support.google.com/a/answer/3726730">Gmail SMTP errors and codes</a>, <a href="https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com">Microsoft on 5.7.515</a>.</p>
+<h2>What Gmail and Outlook.com ask for</h2>
+<ul>
+<li><b>Everyone who emails personal Gmail accounts:</b> SPF or DKIM. Above 5,000 messages a day: SPF, DKIM and DMARC. Google says it has been <a href="https://support.google.com/a/answer/14229414">ramping up enforcement since November 2025</a>, including permanent rejections.</li>
+<li><b>Outlook.com, Hotmail and Live:</b> Microsoft describes the full requirement (SPF, DKIM and DMARC) for domains that send 5,000 or more messages.</li>
+</ul>
+<h2>What this check cannot see</h2>
+<ul>
+<li>Correct records remove the most common technical cause. They do not guarantee the inbox: content, complaints and past reputation also count.</li>
+<li>A DKIM key can exist without your messages being signed. Only a received message proves it: in Gmail open the message, then <b>Show original</b>.</li>
+</ul>
+<h2>Want it fixed for you?</h2>
+<p><b>$45 fixed price, one domain.</b> We list every service that sends as you, write the corrected SPF, DKIM and DMARC records, and guide you while you paste them, so you never share a password. <b>You pay after test emails to Gmail and Outlook.com pass</b>, by bank transfer, or Wise where it is available in your country.</p>
+<p><a class="btn" id="tg" href="https://t.me/Menhahblabot?start=emailfix">Ask on Telegram</a> <a class="btn alt" id="ml" href="mailto:acountfanti1@gmail.com?subject=Email%20repair">Ask by email</a></p>
+<p class="ec-small">Not included: newsletters to people who did not ask for them, or "warming up" bought lists. We do not help send spam.</p>
+<h2>Privacy</h2>
+<p>The check runs in your browser. Only your domain name is looked up, through the public DNS services of Cloudflare or Google. The bounce text stays on your device, and this page keeps no copy of what you type.</p>
+</article>
+<script src="/emailcheck.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, out = $("out"), run = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function card(status, label, title) { var c = el("div", "ec-card ec-" + status); c.append(el("span", "ec-badge", label), el("h3", "", title)); return c; }
+  function copyBox(fix) {
+    var w = el("div", "ec-fix"); w.append(el("p", "", "Add this DNS record:"));
+    w.append(el("p", "ec-small", "Type: " + fix.type + "   Name: " + fix.host + "  (if your DNS panel adds the domain by itself, enter only the part before it, or @ when nothing is left)"));
+    var pre = el("pre", "", fix.value), b = el("button", "btn alt", "Copy value"); b.type = "button";
+    b.onclick = function () {
+      navigator.clipboard.writeText(fix.value).then(function () { b.textContent = "Copied"; }, function () { getSelection().selectAllChildren(pre); b.textContent = "Selected, now copy"; });
+    };
+    w.append(pre, b); return w;
+  }
+  $("f").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var me = ++run; out.replaceChildren(el("p", "ec-small", "Checking public DNS records...")); $("go").disabled = true;
+    var parts = [], b = EmailCheck.decodeBounce($("b").value);
+    if (b) { var c = card(b.known ? "warn" : "info", "Bounce", b.title); c.append(el("p", "", b.why), el("p", "", "What to do: " + b.fix)); parts.push(c); }
+    try {
+      var r = await EmailCheck.check($("d").value, { selector: $("s").value });
+      parts.push(el("h2", "", r.domain + ": " + (r.fails ? r.fails + (r.fails > 1 ? " things" : " thing") + " to fix" : r.warns ? "nothing broken, " + r.warns + " to look at" : "records look good")));
+      r.items.forEach(function (i) {
+        var c = card(i.status, i.id + " · " + { ok: "OK", warn: "Look at this", fail: "Fix this" }[i.status], i.title);
+        if (i.why) c.append(el("p", "", i.why));
+        if (i.record) { var d = el("details"), s = el("summary", "", "Current record"); d.append(s, el("pre", "", i.record)); c.append(d); }
+        if (i.fix) c.append(copyBox(i.fix));
+        if (i.note) c.append(el("p", "ec-small", i.note));
+        parts.push(c);
+      });
+      $("tg").href = "https://t.me/Menhahblabot?start=" + EmailCheck.telegramParam(r.domain);
+      $("ml").href = "mailto:acountfanti1@gmail.com?subject=" + encodeURIComponent("Email repair: " + r.domain);
+      if (r.fails || r.warns) { var p = el("p"), a = el("a", "btn", "Have it fixed for $45, pay after it passes"); a.href = $("tg").href; p.append(a); parts.push(p); }
+    } catch (e) { parts.push(el("p", "note", e.message)); }
+    if (me === run) { out.replaceChildren.apply(out, parts); $("go").disabled = false; }
+  });
+})();
+</script>
